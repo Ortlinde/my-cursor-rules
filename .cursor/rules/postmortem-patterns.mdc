@@ -35,6 +35,7 @@ alwaysApply: true
 - [ ] **MUST**: Report pattern matches in self-review report
   - Format: "Triggered Postmortem [<ID>]: [pattern name] (source: .cursor/postmortem/...)"
   - ID scheme: `<PREFIX><NNN>` (see Adding New Patterns)
+  - Never write pattern IDs or postmortem references into code, comments or commit messages (see my-base-rules)
   - Example: "Triggered Postmortem E001: <pattern name> (source: .cursor/postmortem/categories/file-encoding.md)"
   - Example (project-specific): "Triggered Postmortem FS-P001: <pattern name> (source: .cursor/postmortem/project-specific/<file>.md)"
 

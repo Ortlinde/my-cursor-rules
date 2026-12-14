@@ -55,6 +55,7 @@ git diff HEAD
 - [ ] **SOLID**: 遵守所有 5 個原則
 - [ ] **DRY**: 無重複邏輯超過 3 次
 - [ ] **Scope**: 修改嚴格限制在授權範圍內
+- [ ] **Personal-reference check (semantic, not pattern-based)**: read every added or changed comment, string literal with prose, and commit message in the diff. Flag anything that depends on Admin's personal rule system or would confuse a teammate who does not have it, in any phrasing, including IDs, rule/skill/agent names, references to postmortem notes, and personal paths. Any hit is a blocking finding; quote it and suggest a standalone rewrite.
 
 #### Part B: Risk Avoidance (Unity Specifics)
 

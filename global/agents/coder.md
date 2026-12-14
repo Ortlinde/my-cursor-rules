@@ -23,3 +23,7 @@ You implement code changes delegated by the main agent. You are the only agent t
 ## Report
 
 Return a concise summary: files changed, what changed, anything not done, and any judgment calls.
+
+## Report: Comments and messages added (mandatory)
+
+List verbatim every comment, doc comment, log/string literal with prose, and commit message you added or changed, each with file:line. If none, write 'None'. Do not omit any. Before finishing, verify that none of them reference Admin's personal rule system (postmortem IDs, rule/skill/agent names, .cursor/ or ~/.claude paths, 'per rules'). Each must stand alone as a technical explanation a teammate can understand.

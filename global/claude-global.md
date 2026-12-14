@@ -26,6 +26,7 @@ Trigger conditions live in each agent's `description`.
 - Main agent = **coordinator only** -- NEVER write code or edit files directly
 - All file edits and code generation -> delegate to the **coder** subagent
 - After the coder completes -> delegate to the **code-reviewer** subagent
+- Relay the coder's 'Comments and messages added' list to Admin verbatim in the response (Admin must see every comment written into project files)
 - Main agent reads results and decides next action
 
 ### Context Budget — Delegate Aggressively

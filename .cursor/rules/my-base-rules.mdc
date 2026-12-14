@@ -227,6 +227,13 @@ public class Example : MonoBehaviour
   - ❌ Prohibited: Unsolicited refactoring suggestions
   - ✅ Allowed: "I noticed X. Would you like me to improve it?"
 
+- [ ] **MUST NOT**: Reference the personal rule system in project artifacts
+  - Scope: source code, comments, string literals, commit messages, PR descriptions, team docs, config and asset files
+  - ❌ Prohibited: postmortem IDs (P001, FS-P001, E001...), `.cursor/` or `~/.claude/` paths, rule/skill/agent names, phrases like "per postmortem"
+  - ✅ Instead: write comments as standalone technical explanations understandable without these rules (e.g. "Do not re-enter the Provider during FrameUpdate; it corrupts state")
+  - 💡 Postmortem references belong only in self-review reports to Admin and in `.cursor/postmortem/` files
+  - 💡 Checked by: the coder agent's mandatory comment report, and the code-reviewer's semantic check. The test: anything a teammate without Admin's personal rules could not understand.
+
 ---
 
 ## Quantified Standards Summary
