@@ -44,9 +44,9 @@ Search `.cursor/postmortem/categories/` for patterns related to the task:
 | Unity Editor (EditorWindow, CustomEditor) | `categories/unity-editor.md` |
 | Coroutines, async/await | `categories/async-patterns.md` |
 | Events, subscriptions, memory | `categories/memory-management.md` |
-| Class structure, dependencies, patterns | `categories/architecture.md` |
+| Validation, data pipeline, shared-state issues | `categories/architecture.md` |
 
-Record any matching pattern IDs (e.g., P001, P002).
+Record any matching pattern IDs (e.g., P0NN, U0NN, XX-P0NN).
 
 ### Step 4: Evaluate Complexity Dimensions
 
@@ -91,7 +91,7 @@ FILES_INVOLVED:
 - [file2.cs] (references target)
 - ...
 
-POSTMORTEM_HITS: [P001, P003 | NONE]
+POSTMORTEM_HITS: [<ID>, ... | NONE]
 
 SUGGESTED_FOCUS: [If HARD, list the key questions Plan mode should address]
 ---END_TRIAGE---
@@ -141,7 +141,7 @@ SUGGESTED_FOCUS: N/A
 VERDICT: HARD
 MODE: PLAN
 SCORE: 4
-REASON: Refactoring touches 8 files, requires new abstraction layer, and hits P003 circular dependency pattern.
+REASON: Refactoring touches 8 files, requires new abstraction layer, and hits a known race-condition pattern.
 
 DIMENSION_DETAIL:
 - files_affected: 8 (HARD)
@@ -161,7 +161,7 @@ FILES_INVOLVED:
 - LobbyController.cs (references RoomService)
 - NetworkManager.cs (references RoomInfo)
 
-POSTMORTEM_HITS: P003
+POSTMORTEM_HITS: P0NN
 
 SUGGESTED_FOCUS:
 - Should RoomInfo be split into RoomConfig (immutable) + RoomState (mutable)?

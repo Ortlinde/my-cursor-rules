@@ -18,7 +18,7 @@ General bug patterns: `.cursor/postmortem/categories/`
 - `unity-editor.md` -- EditorWindow, CustomEditor issues
 - `async-patterns.md` -- Coroutine, async/await issues
 - `memory-management.md` -- Event subscriptions, memory leaks
-- `architecture.md` -- Circular deps, design patterns
+- `architecture.md` -- Validation, data pipeline, shared-state issues
 
 Project-specific postmortem: `.cursor/postmortem/project-specific/*.md` (if present)
 
@@ -28,7 +28,8 @@ Postmortem policy: write an entry ONLY for a major safety risk, without asking. 
 
 ## Project-specific postmortem
 
-Project IDs use a per-file prefix (e.g. `FS-P001`).
+Project IDs use a per-file prefix of 2 or more letters (e.g. `FS-P001`), separate from the shared `P###` and `U###` IDs in `.cursor/rules/postmortem-patterns.mdc`.
+Project style and convention guidance (no IDs) lives in `.claude/skills/<project>-conventions/SKILL.md`, not in the postmortem.
 
 Search keywords:
 

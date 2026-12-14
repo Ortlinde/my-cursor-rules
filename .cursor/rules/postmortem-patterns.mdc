@@ -34,9 +34,10 @@ alwaysApply: true
 
 - [ ] **MUST**: Report pattern matches in self-review report
   - Format: "Triggered Postmortem [<ID>]: [pattern name] (source: .cursor/postmortem/...)"
-  - ID scheme: `<PREFIX><NNN>` (see Adding New Patterns)
+  - ID scheme: `P###` (general), `U###` (Unity-specific), `<2+ letters>-P###` (project-specific); see Adding New Patterns
   - Never write pattern IDs or postmortem references into code, comments or commit messages (see my-base-rules)
-  - Example: "Triggered Postmortem E001: <pattern name> (source: .cursor/postmortem/categories/file-encoding.md)"
+  - Example: "Triggered Postmortem P001: <pattern name> (source: .cursor/postmortem/categories/file-encoding.md)"
+  - Example (Unity-specific): "Triggered Postmortem U007: <pattern name> (source: .cursor/postmortem/categories/memory-management.md)"
   - Example (project-specific): "Triggered Postmortem FS-P001: <pattern name> (source: .cursor/postmortem/project-specific/<file>.md)"
 
 ---
@@ -44,6 +45,8 @@ alwaysApply: true
 ## Common Bug Prevention Checklist
 
 AI MUST check the following common pitfalls when generating code:
+
+> Scope: safety risks only (patterns that cause bugs). Style, design, convention and performance guidance (naming, magic numbers, comments, class responsibility, caching, boxing, member ordering) is not checked here; see the `design-lessons` skill and the project's `<project>-conventions` skill. Member ordering is enforced by `my-base-rules.mdc`.
 
 ### Unity-Specific Risks
 
@@ -77,16 +80,6 @@ AI MUST check the following common pitfalls when generating code:
   - ✅ Check: Runtime modifications don't affect asset
   - ❌ Bad: Modifying ScriptableObject values directly at runtime
   - ✅ Good: Create runtime instance copy for modifications
-
-- [ ] **GameObject.Find in Update**
-  - ✅ Check: No Find/FindObjectOfType in Update/FixedUpdate
-  - ❌ Bad: `GameObject.Find("Player")` in Update
-  - ✅ Good: Cache reference in Awake/Start
-
-- [ ] **Frequent GetComponent Calls**
-  - ✅ Check: Cache components instead of repeated GetComponent
-  - ❌ Bad: `GetComponent<Rigidbody>()` called every frame
-  - ✅ Good: Cache in Awake: `_rigidbody = GetComponent<Rigidbody>()`
 
 ### Unity Editor Risks
 
@@ -123,11 +116,6 @@ AI MUST check the following common pitfalls when generating code:
   - ❌ Bad: `for (int i=0; i<10; i++) { action += () => Use(i); }`
   - ✅ Good: `for (int i=0; i<10; i++) { int copy=i; action += () => Use(copy); }`
 
-- [ ] **Boxing Performance**
-  - ✅ Check: Avoid frequent boxing of value types
-  - ❌ Bad: `object box = 42;` in hot path
-  - ✅ Good: Use generics or avoid boxing
-
 ### File Encoding Risks
 
 - [ ] **CRLF/BOM on Created or Rewritten Files**
@@ -135,61 +123,16 @@ AI MUST check the following common pitfalls when generating code:
   - Bad: Declaring done after Write/rewrite without checking line endings
   - Good: Confirm bare-LF count == 0 and BOM preserved; prefer in-place Edit
 
-### Architecture Risks
-
-- [ ] **Circular Dependencies**
-  - ✅ Check: No bidirectional references between modules
-  - ❌ Bad: `ClassA` references `ClassB` and `ClassB` references `ClassA`
-  - ✅ Good: Use dependency injection or events for decoupling
-
-- [ ] **Single Responsibility Violation**
-  - ✅ Check: Class has one clear responsibility
-  - ❌ Bad: `PlayerController` handles input, physics, animation, UI
-  - ✅ Good: Split into `PlayerInput`, `PlayerMovement`, `PlayerAnimation`
-
-- [ ] **Magic Numbers and Strings**
-  - ✅ Check: Constants used instead of hardcoded values
-  - ❌ Bad: `if (type == "warrior")` or `speed = 5.5f`
-  - ✅ Good: `if (type == CharacterType.Warrior)` or `speed = WALK_SPEED`
-
-### Code Structure Risks
-
-- [ ] **Member Ordering Violation (MUST CHECK ON EVERY FILE MODIFICATION)**
-  - ✅ Check: When modifying ANY file, verify ENTIRE file follows member ordering rules
-  - 🎯 Trigger: Any code modification to a class file
-  - 📏 Reference: `my-base-rules.mdc` Member Ordering section
-  - ✅ Block Order (top to bottom):
-    1. Inner Classes
-    2. Delegates (delegate definitions and event members)
-    3. Fields ([SerializeField] first, then const, readonly, then public/protected/private)
-    4. Properties
-    5. Constructors
-    6. Public Functions
-    7. Unity Lifecycle Functions (Awake -> OnEnable -> Start -> Update -> OnDisable -> OnDestroy)
-    8. Normal/Private Functions (caller before callee)
-  - ✅ Check: Each block wrapped with #region
-  - ❌ Bad: Unity lifecycle methods scattered among normal functions
-  - ❌ Bad: Private helper methods placed before Unity lifecycle functions
-  - ❌ Bad: Missing #region wrappers
-  - ✅ Action: If violations found, fix ordering BEFORE completing modification
-
-- [ ] **Redundant Comments**
-  - ✅ Check: Comments do not repeat what code already says
-  - ❌ Bad: `// Calculate point` above `CalculatePoint()` method
-  - ❌ Bad: `// Blue color` when color comes from config file
-  - ✅ Good: Extract logic to self-explanatory method names instead of comments
-  - 🎯 Rule: If comment explains WHAT, consider renaming/extracting method instead
-
 ---
 
 ## Known Bug Patterns (Historical)
 
-When specific bugs are discovered and fixed, add them here using this format:
+When specific bugs are discovered and fixed, add them to the matching `categories/*.md` file using this format (`[P###]` for general patterns, `[U###]` for Unity-specific ones):
 
 ### Template Format
 
 ```markdown
-### [PXXX] Short Title
+### [P###] Short Title
 
 - **Symptom**: What users/tests observed
 - **Root Cause**: Technical reason for the bug
@@ -210,13 +153,15 @@ When specific bugs are discovered and fixed, add them here using this format:
 
 | Code Area | Search Location | Keywords |
 |-----------|----------------|----------|
-| Unity lifecycle (`Awake`, `Start`, `OnEnable`, `OnDestroy`) | `categories/unity-lifecycle.md` | Method names, "lifecycle", "order" |
-| Unity Editor (`EditorWindow`, `CustomEditor`, Editor scripts) | `categories/unity-editor.md` | "EditorWindow", "scene loading", "SetDirty" |
-| Coroutines (`StartCoroutine`, `StopCoroutine`) | `categories/async-patterns.md` | "coroutine", "async", "yield" |
+| Unity lifecycle (`Awake`, `Start`, `OnEnable`, `OnDestroy`) | `categories/unity-lifecycle.md` | Method names, "lifecycle", "order", "singleton", "one-shot broadcast" |
+| Unity Editor (`EditorWindow`, `CustomEditor`, Editor scripts, IMGUI, asmdef) | `categories/unity-editor.md` | "EditorWindow", "scene loading", "SetDirty", "asmdef", "hotControl" |
+| Coroutines, async, schedulers, polling (`StartCoroutine`, `StopCoroutine`) | `categories/async-patterns.md` | "coroutine", "async", "yield", "scheduler", "poll" |
 | Event subscriptions (`+=`, `-=`) | `categories/memory-management.md` | "event", "subscribe", "leak" |
-| GetComponent, Find | `categories/memory-management.md` | "GetComponent", "Find", "cache" |
-| Class architecture changes | `categories/architecture.md` | "dependency", "circular", "responsibility" |
-| ScriptableObject modifications | `categories/architecture.md` | "ScriptableObject", "shared state" |
+| Pooling, pool return, manager readiness guards | `categories/memory-management.md` | "pool", "return", "ownership", "IsReady" |
+| Validators, parsers, lookups, data pipelines, source generators, editor validation | `categories/architecture.md`, `categories/unity-editor.md` | "validation", "fallback", "first-wins", "null element", "round-trip", "structured failures", "canary", "ignore-decision" |
+| Splitting a file or extracting code (usings, namespaces) | `categories/unity-editor.md` | "file split", "using directive", "unused usings", "extract" |
+| Event ordering, dirty flags, cached state | `categories/architecture.md` | "subscription order", "multicast", "dirty flag", "change detection" |
+| ScriptableObject modifications, importing namespaces that clash with `UnityEngine` | `categories/architecture.md` | "ScriptableObject", "shared state", "type-name collision" |
 | Project-specific areas (listed in the project's CLAUDE.md) | `project-specific/*.md` (if present) | keywords from the project's CLAUDE.md |
 | Writing/rewriting/creating files (JSON, .cs, .asmdef) | `categories/file-encoding.md` | "CRLF", "BOM", "line ending", "rewrite" |
 | **Any class file modification** | `my-base-rules.mdc` | "Member Ordering", "#region" |
@@ -230,8 +175,8 @@ When specific bugs are discovered and fixed, add them here using this format:
 
 ## General vs Project-Specific Patterns
 
-- **General patterns** (C#, Unity, Architecture): Listed in the checklist above, always-applied
-- **Project-specific patterns** (project-specific postmortem files, if present): Stored in `.cursor/postmortem/project-specific/` only (general patterns go in `categories/`), NOT in this checklist
+- **General (`P###`) and Unity-specific (`U###`) safety patterns**: Stored in `.cursor/postmortem/categories/`, indexed in the Pattern ID Registry below; the common ones are summarized in the checklist above
+- **Project-specific patterns** (project-specific postmortem files, if present, IDs like `FS-P001`): Stored in `.cursor/postmortem/project-specific/` only (shared patterns go in `categories/`), NOT in this checklist
 - Project-specific patterns are discovered via the search keyword table in the project's CLAUDE.md (not the table above) during code-reviewer subagent execution
 - Project-specific pattern files are NOT synced to GitHub
 
@@ -241,7 +186,7 @@ When a new MAJOR SAFETY RISK is discovered (write without asking; do NOT record 
 
 "Without asking" covers writing postmortem .md files only; steps that edit .mdc rule files (checklist, search table, statistics/registry) still need Admin approval per enforce-rules.
 
-1. **Assign pattern ID**: IDs are `<PREFIX><NNN>`; use the next available number. General patterns use `P`; a category file may use its own prefix (`E` = file-encoding); project-specific files use a per-file project prefix like `FS-P001`, registered in the project's CLAUDE.md (see Pattern ID Registry below)
+1. **Assign pattern ID**: `P###` = general safety pattern, `U###` = Unity-specific safety pattern; both are registered in the Pattern ID Registry below (use the next free number, never reuse one). Project-specific patterns use a prefix of 2 or more letters (e.g. `FS-P001`, never `P` or `U`), one prefix per project-specific file, registered in the project's CLAUDE.md. The postmortem holds ONLY safety patterns (crash, corruption, leak, desync, silent failure, build/compile break, silent regression). Style, design, convention and performance guidance goes to the `design-lessons` skill (shared) or the project's `<project>-conventions` skill (project), without IDs
 2. **Document in database**: General pattern -> appropriate file in `.cursor/postmortem/categories/`; project-specific -> `.cursor/postmortem/project-specific/`
 3. **Create CL analysis**: Add detailed analysis in `.cursor/postmortem/changelists/CL-XXXXX.md`
 4. **General pattern?** Add to Common Bug Prevention Checklist above
@@ -250,12 +195,64 @@ When a new MAJOR SAFETY RISK is discovered (write without asking; do NOT record 
 
 ### Pattern ID Registry
 
-Project-specific IDs are registered in the project's CLAUDE.md; general ones here.
+Shared IDs (`P###` general, `U###` Unity-specific) are registered here; project-specific IDs are registered in the project's CLAUDE.md.
 
-| ID | Title | Category | Scope |
-|----|-------|----------|-------|
-| E001 | Whole-file rewrite silently converts CRLF to LF | categories/file-encoding.md | General |
-| E002 | Files created outside Write/Edit or with non-allowlisted extensions bypass the CRLF hook | categories/file-encoding.md | General |
+| ID | Title | File |
+|----|-------|------|
+| P001 | Whole-file rewrite silently converts CRLF to LF | categories/file-encoding.md |
+| P002 | Files created outside Write/Edit or with non-allowlisted extensions bypass the CRLF hook | categories/file-encoding.md |
+| P003 | Legacy non-UTF-8 source file corrupted by UTF-8-assuming editing tools | categories/file-encoding.md |
+| P004 | Multicast Event Subscription Order Is an Implicit API Contract | categories/architecture.md |
+| P005 | Partial Validation Trusting the Emitter (Source Generator NRE) | categories/architecture.md |
+| P006 | Widening a Lookup Changes Collision Semantics | categories/architecture.md |
+| P007 | Moving a Validation Boundary Silently Drops Canary Coverage | categories/architecture.md |
+| P008 | Slot Invariant Enforced at One Caller Instead of at the Slot Write | categories/architecture.md |
+| P009 | Widening a First-Wins Claim Order Changes Results for Existing Data | categories/architecture.md |
+| P010 | 增量建構時呼叫依賴完整幾何的派生查詢 | categories/architecture.md |
+| P011 | Log-and-skip 解析器必須防 null 集合元素 | categories/architecture.md |
+| P012 | Fallback + warn-once + 共用快取 = 第二消費者的靜默錯誤輸出 | categories/architecture.md |
+| P013 | 首元素特判繞過共通處理 + 自檢缺對應案例 | categories/architecture.md |
+| P014 | 量化 + 不連續反函數 = 懸崖放大；診斷表述要說「翻面」不是「放大」 | categories/architecture.md |
+| P015 | 只斷言聚合計數的自檢測不出結構性回歸 | categories/architecture.md |
+| P016 | 變更偵測比對必須對齊「複製時的過濾投影」，不能比對原始未過濾集合 | categories/architecture.md |
+| P017 | Dirty-flag broadcast cleared after Broadcast re-arms a per-frame exception loop | categories/architecture.md |
+| P018 | async void Trap | categories/async-patterns.md |
+| P019 | Race Conditions | categories/async-patterns.md |
+| P020 | Poll-Then-Act Suppression Path Leaves Stale Pending State | categories/async-patterns.md |
+| P021 | Scheduler Drain-Batch Callback After Same-Batch Teardown | categories/async-patterns.md |
+| P022 | Event Subscription Leaks | categories/memory-management.md |
+| P023 | Closure Captures | categories/memory-management.md |
+| P024 | Shared Validation Must Return Structured Failures, Not Only Log | categories/unity-editor.md |
+| P025 | File-Split Refactor Dropped a Still-Needed Using Directive | categories/unity-editor.md |
+| P026 | Mirroring a Library's Silent-Fallback Validation Is Incomplete Without Cross-Row Constraints and Discriminating Fixtures | categories/unity-editor.md |
+| P027 | Parallel Replacement Pipeline Dropped an Old Pipeline's Explicit Ignore-Decision | categories/unity-editor.md |
+| U001 | ScriptableObject Shared State | categories/architecture.md |
+| U002 | UnityEngine Type-Name Collision When Importing a Project Namespace With a Same-Named Type | categories/architecture.md |
+| U003 | Coroutine Leaks | categories/async-patterns.md |
+| U004 | UniRx Subscription Leaks | categories/async-patterns.md |
+| U005 | Coroutine After Destroy | categories/async-patterns.md |
+| U006 | Unity Resource Leaks | categories/memory-management.md |
+| U007 | Manager Readiness Guard Must Not Gate Pool Return or State Cleanup | categories/memory-management.md |
+| U008 | Pooled Instance Ownership Race: Liveness Check Is Not Ownership Check | categories/memory-management.md |
+| U009 | Scene Not Loaded on Editor Startup | categories/unity-editor.md |
+| U010 | Editor Window Lifecycle vs Scene Lifecycle | categories/unity-editor.md |
+| U011 | Missing EditorApplication.isPlayingOrWillChangePlaymode Check | categories/unity-editor.md |
+| U012 | Forgetting EditorUtility.SetDirty | categories/unity-editor.md |
+| U013 | Editor Window Memory Leaks | categories/unity-editor.md |
+| U014 | AssetDatabase Not Refreshed | categories/unity-editor.md |
+| U015 | Editor Folder Under an asmdef Is Not Auto-Excluded From Builds | categories/unity-editor.md |
+| U016 | EditorGUILayout.Foldout Has No GUILayoutOption Overload | categories/unity-editor.md |
+| U017 | IMGUI List Re-Sorted by the Value Being Dragged Retargets hotControl to a Sibling Row | categories/unity-editor.md |
+| U018 | Awake vs Start Order | categories/unity-lifecycle.md |
+| U019 | OnEnable Timing | categories/unity-lifecycle.md |
+| U020 | OnDestroy Cleanup | categories/unity-lifecycle.md |
+| U021 | OnDisable vs OnDestroy | categories/unity-lifecycle.md |
+| U022 | Initialization/Disposal Order (CRITICAL) | categories/unity-lifecycle.md |
+| U023 | OnEnable State Reset Must Be Complete (Dedupe Keys Reset With Values) | categories/unity-lifecycle.md |
+| U024 | Auto-Creating Singleton Touched From a Lifecycle Callback | categories/unity-lifecycle.md |
+| U025 | Deferred Pool Return Carried Only by a Callback the Pooled Object Clears on Deactivation | categories/unity-lifecycle.md |
+| U026 | One-Shot Broadcast Dependency Goes Permanently Inert on Re-Enable | categories/unity-lifecycle.md |
+| U027 | Setting `enabled = false` Inside OnEnable Re-Enters OnDisable Mid-Method | categories/unity-lifecycle.md |
 
 ---
 
@@ -263,6 +260,7 @@ Project-specific IDs are registered in the project's CLAUDE.md; general ones her
 
 | Category | Count | Last Updated |
 |----------|-------|--------------|
-| General Checklist Items | 21 | 2026-12-14 |
+| General Checklist Items | 13 | 2026-12-14 |
+| Shared Patterns (P001-P027, U001-U027) | 54 | 2026-12-14 |
 | Project-Specific Patterns | tracked per project (see project CLAUDE.md) | 2026-12-14 |
 | Database Categories | 6 | 2026-12-14 |
