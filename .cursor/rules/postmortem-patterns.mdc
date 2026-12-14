@@ -12,7 +12,7 @@ alwaysApply: true
 - [ ] **MUST**: Historical bug patterns are stored in `.cursor/postmortem/`
   - 📂 Database Path: `.cursor/postmortem/`
   - 📋 Structure:
-    - `categories/` - Bug patterns by category (Unity Lifecycle, Unity Editor, Async, Memory, Architecture)
+    - `categories/` - Bug patterns by category (Unity Lifecycle, Unity Editor, Async, Memory, Architecture, File Encoding)
     - `changelists/` - Detailed analysis by CL number
     - `README.md` - Database overview and workflow
   - 🎯 This database grows with project experience
@@ -33,8 +33,10 @@ alwaysApply: true
   - ✅ Example: Adding coroutine → Search "coroutine" in `.cursor/postmortem/categories/`
 
 - [ ] **MUST**: Report pattern matches in self-review report
-  - Format: "Triggered Postmortem [PXXX]: [pattern name] (source: .cursor/postmortem/...)"
-  - Example: "Triggered Postmortem P001: lifecycle order issue (source: .cursor/postmortem/categories/unity-lifecycle.md)"
+  - Format: "Triggered Postmortem [<ID>]: [pattern name] (source: .cursor/postmortem/...)"
+  - ID scheme: `<PREFIX><NNN>` (see Adding New Patterns)
+  - Example: "Triggered Postmortem E001: <pattern name> (source: .cursor/postmortem/categories/file-encoding.md)"
+  - Example (project-specific): "Triggered Postmortem FS-P001: <pattern name> (source: .cursor/postmortem/project-specific/<file>.md)"
 
 ---
 
@@ -125,6 +127,13 @@ AI MUST check the following common pitfalls when generating code:
   - ❌ Bad: `object box = 42;` in hot path
   - ✅ Good: Use generics or avoid boxing
 
+### File Encoding Risks
+
+- [ ] **CRLF/BOM on Created or Rewritten Files**
+  - Check: Byte-verify CRLF/BOM on newly created or wholly rewritten files (the formatter hook does not cover them)
+  - Bad: Declaring done after Write/rewrite without checking line endings
+  - Good: Confirm bare-LF count == 0 and BOM preserved; prefer in-place Edit
+
 ### Architecture Risks
 
 - [ ] **Circular Dependencies**
@@ -207,8 +216,8 @@ When specific bugs are discovered and fixed, add them here using this format:
 | GetComponent, Find | `categories/memory-management.md` | "GetComponent", "Find", "cache" |
 | Class architecture changes | `categories/architecture.md` | "dependency", "circular", "responsibility" |
 | ScriptableObject modifications | `categories/architecture.md` | "ScriptableObject", "shared state" |
-| **PerformManager cross-system queries** (`FindPlayer`, `FindBullet`, `FindFort`, `FindTarget`) | `project-specific/*.md` (if present) | "Provider", "reentrant", "FindPlayer", "P001" |
-| **BaseBullet/BasePlayer/BaseFort Initial() methods** | `project-specific/*.md` (if present) | "Initial", "OnSpawn", "Provider", "P001" |
+| Project-specific areas (listed in the project's CLAUDE.md) | `project-specific/*.md` (if present) | keywords from the project's CLAUDE.md |
+| Writing/rewriting/creating files (JSON, .cs, .asmdef) | `categories/file-encoding.md` | "CRLF", "BOM", "line ending", "rewrite" |
 | **Any class file modification** | `my-base-rules.mdc` | "Member Ordering", "#region" |
 
 - [ ] **MUST**: Search postmortem database using `grep` or `rg` before completing code changes
@@ -222,7 +231,7 @@ When specific bugs are discovered and fixed, add them here using this format:
 
 - **General patterns** (C#, Unity, Architecture): Listed in the checklist above, always-applied
 - **Project-specific patterns** (project-specific postmortem files, if present): Stored in `.cursor/postmortem/project-specific/` only (general patterns go in `categories/`), NOT in this checklist
-- Project-specific patterns are discovered via the **Database Search Strategy table** above during code-reviewer subagent execution
+- Project-specific patterns are discovered via the search keyword table in the project's CLAUDE.md (not the table above) during code-reviewer subagent execution
 - Project-specific pattern files are NOT synced to GitHub
 
 ## Adding New Patterns
@@ -231,18 +240,21 @@ When a new MAJOR SAFETY RISK is discovered (write without asking; do NOT record 
 
 "Without asking" covers writing postmortem .md files only; steps that edit .mdc rule files (checklist, search table, statistics/registry) still need Admin approval per enforce-rules.
 
-1. **Assign P-number**: Use next available number (see P-Number Registry below)
+1. **Assign pattern ID**: IDs are `<PREFIX><NNN>`; use the next available number. General patterns use `P`; a category file may use its own prefix (`E` = file-encoding); project-specific files use a per-file project prefix like `FS-P001`, registered in the project's CLAUDE.md (see Pattern ID Registry below)
 2. **Document in database**: General pattern -> appropriate file in `.cursor/postmortem/categories/`; project-specific -> `.cursor/postmortem/project-specific/`
 3. **Create CL analysis**: Add detailed analysis in `.cursor/postmortem/changelists/CL-XXXXX.md`
 4. **General pattern?** Add to Common Bug Prevention Checklist above
-5. **Project-specific?** Add search entry to Database Search Strategy table only (not to checklist)
+5. **Project-specific?** Add the search entry and the ID to the project's CLAUDE.md (not to this table, not to the checklist)
 6. **Update statistics**
 
-### P-Number Registry
+### Pattern ID Registry
 
-| P-Number | Title | Category | Scope |
-|----------|-------|----------|-------|
-| P001 | DLL Provider Reentrance | project-specific/*.md (if present) | Project-specific |
+Project-specific IDs are registered in the project's CLAUDE.md; general ones here.
+
+| ID | Title | Category | Scope |
+|----|-------|----------|-------|
+| E001 | Whole-file rewrite silently converts CRLF to LF | categories/file-encoding.md | General |
+| E002 | Files created outside Write/Edit or with non-allowlisted extensions bypass the CRLF hook | categories/file-encoding.md | General |
 
 ---
 
@@ -250,6 +262,6 @@ When a new MAJOR SAFETY RISK is discovered (write without asking; do NOT record 
 
 | Category | Count | Last Updated |
 |----------|-------|--------------|
-| General Checklist Items | 20 | 2026-02-23 |
-| Project-Specific Patterns | 1 (P001) | 2026-02-10 |
-| Database Categories | 5 | 2026-02-10 |
+| General Checklist Items | 21 | 2026-12-14 |
+| Project-Specific Patterns | tracked per project (see project CLAUDE.md) | 2026-12-14 |
+| Database Categories | 6 | 2026-12-14 |

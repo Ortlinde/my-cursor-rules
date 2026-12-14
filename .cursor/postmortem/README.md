@@ -23,7 +23,8 @@
     │   ├── unity-editor.md        # Unity Editor 問題
     │   ├── async-patterns.md      # 非同步模式問題
     │   ├── memory-management.md   # 記憶體管理問題
-    │   └── architecture.md        # 架構設計問題
+    │   ├── architecture.md        # 架構設計問題
+    │   └── file-encoding.md       # 檔案編碼/換行問題
     └── project-specific/          # 專案專有模式 (不同步至 GitHub)
         └── *.md                   # 專案專有檔案（若存在）
 ```

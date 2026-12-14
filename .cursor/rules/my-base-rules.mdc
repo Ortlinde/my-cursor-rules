@@ -12,6 +12,7 @@ alwaysApply: true
   - ✅ Action: Ensure all files end with CRLF (\r\n)
   - ❌ Violation: Files with LF (\n) only
   - ✅ Pass: Files with CRLF line endings
+  - Mostly enforced by the `crlf-tab-formatter` hook (PostToolUse on Write/Edit/MultiEdit, allowlisted extensions only; it does cover new files, whole-file rewrites and files outside the working tree). Real gaps: (a) files written via Bash/PowerShell/scripts or other agents' tools; (b) extensions not in its allowlist, e.g. .asmdef, .asmref, .mdc, .meta, .asset, .prefab, .unity, .mat, .shader, .hlsl, .cginc, .compute, .uxml, .uss, .csproj, .sln; (c) `jq` missing, in which case the hook silently exits 0. Byte-check files in these cases (bare-LF count == 0, BOM preserved). See postmortem categories/file-encoding.md.
 
 - [ ] **MUST NOT**: Use graphical characters in executable code
   - 🎯 Context: Unity cannot display non-ASCII characters properly
