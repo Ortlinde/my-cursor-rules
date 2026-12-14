@@ -12,7 +12,7 @@ alwaysApply: true
 - [ ] **MUST**: Historical bug patterns are stored in `.cursor/postmortem/`
   - 📂 Database Path: `.cursor/postmortem/`
   - 📋 Structure:
-    - `categories/` - Bug patterns by category (Unity Lifecycle, Unity Editor, Async, Memory, Architecture, FrameSync Provider)
+    - `categories/` - Bug patterns by category (Unity Lifecycle, Unity Editor, Async, Memory, Architecture)
     - `changelists/` - Detailed analysis by CL number
     - `README.md` - Database overview and workflow
   - 🎯 This database grows with project experience
@@ -154,11 +154,12 @@ AI MUST check the following common pitfalls when generating code:
     3. Fields ([SerializeField] first, then const, readonly, then public/protected/private)
     4. Properties
     5. Constructors
-    6. Normal Functions (public before private, caller before callee)
+    6. Public Functions
     7. Unity Lifecycle Functions (Awake -> OnEnable -> Start -> Update -> OnDisable -> OnDestroy)
+    8. Normal/Private Functions (caller before callee)
   - ✅ Check: Each block wrapped with #region
   - ❌ Bad: Unity lifecycle methods scattered among normal functions
-  - ❌ Bad: Private helper methods placed before public methods that call them
+  - ❌ Bad: Private helper methods placed before Unity lifecycle functions
   - ❌ Bad: Missing #region wrappers
   - ✅ Action: If violations found, fix ordering BEFORE completing modification
 
@@ -206,8 +207,8 @@ When specific bugs are discovered and fixed, add them here using this format:
 | GetComponent, Find | `categories/memory-management.md` | "GetComponent", "Find", "cache" |
 | Class architecture changes | `categories/architecture.md` | "dependency", "circular", "responsibility" |
 | ScriptableObject modifications | `categories/architecture.md` | "ScriptableObject", "shared state" |
-| **PerformManager cross-system queries** (`FindPlayer`, `FindBullet`, `FindFort`, `FindTarget`) | `project-specific/framesync-provider.md` | "Provider", "reentrant", "FindPlayer", "P001" |
-| **BaseBullet/BasePlayer/BaseFort Initial() methods** | `project-specific/framesync-provider.md` | "Initial", "OnSpawn", "Provider", "P001" |
+| **PerformManager cross-system queries** (`FindPlayer`, `FindBullet`, `FindFort`, `FindTarget`) | `project-specific/*.md` (if present) | "Provider", "reentrant", "FindPlayer", "P001" |
+| **BaseBullet/BasePlayer/BaseFort Initial() methods** | `project-specific/*.md` (if present) | "Initial", "OnSpawn", "Provider", "P001" |
 | **Any class file modification** | `my-base-rules.mdc` | "Member Ordering", "#region" |
 
 - [ ] **MUST**: Search postmortem database using `grep` or `rg` before completing code changes
@@ -220,16 +221,18 @@ When specific bugs are discovered and fixed, add them here using this format:
 ## General vs Project-Specific Patterns
 
 - **General patterns** (C#, Unity, Architecture): Listed in the checklist above, always-applied
-- **Project-specific patterns** (e.g., FrameSync DLL P001): Stored in `.cursor/postmortem/categories/` only, NOT in this checklist
+- **Project-specific patterns** (project-specific postmortem files, if present): Stored in `.cursor/postmortem/project-specific/` only (general patterns go in `categories/`), NOT in this checklist
 - Project-specific patterns are discovered via the **Database Search Strategy table** above during code-reviewer subagent execution
 - Project-specific pattern files are NOT synced to GitHub
 
 ## Adding New Patterns
 
-When a new bug is discovered:
+When a new MAJOR SAFETY RISK is discovered (write without asking; do NOT record bug fixes, Admin corrections, style issues, or lessons learned):
+
+"Without asking" covers writing postmortem .md files only; steps that edit .mdc rule files (checklist, search table, statistics/registry) still need Admin approval per enforce-rules.
 
 1. **Assign P-number**: Use next available number (see P-Number Registry below)
-2. **Document in database**: Add to appropriate file in `.cursor/postmortem/categories/`
+2. **Document in database**: General pattern -> appropriate file in `.cursor/postmortem/categories/`; project-specific -> `.cursor/postmortem/project-specific/`
 3. **Create CL analysis**: Add detailed analysis in `.cursor/postmortem/changelists/CL-XXXXX.md`
 4. **General pattern?** Add to Common Bug Prevention Checklist above
 5. **Project-specific?** Add search entry to Database Search Strategy table only (not to checklist)
@@ -239,7 +242,7 @@ When a new bug is discovered:
 
 | P-Number | Title | Category | Scope |
 |----------|-------|----------|-------|
-| P001 | DLL Provider Reentrance | project-specific/framesync-provider.md | Project-specific |
+| P001 | DLL Provider Reentrance | project-specific/*.md (if present) | Project-specific |
 
 ---
 
@@ -249,4 +252,4 @@ When a new bug is discovered:
 |----------|-------|--------------|
 | General Checklist Items | 20 | 2026-02-23 |
 | Project-Specific Patterns | 1 (P001) | 2026-02-10 |
-| Database Categories | 6 | 2026-02-10 |
+| Database Categories | 5 | 2026-02-10 |

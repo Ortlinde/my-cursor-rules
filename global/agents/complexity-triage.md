@@ -1,9 +1,11 @@
 ---
 name: complexity-triage
-model: fast
-description: Read-only SubAgent that analyzes task complexity before implementation. Reads target code, searches postmortem database, counts affected files, and returns a structured verdict (TRIVIAL/HARD) to determine whether the main agent should use Agent mode or Plan mode.
+description: Read-only analysis agent. Use BEFORE implementation when a task is non-trivial (unclear scope, multiple files, or architectural change). Input - USER_REQUEST (verbatim), TARGET_FILES, WORKSPACE_ROOT. Reads target code, searches the postmortem database, counts affected files, and returns a structured verdict (TRIVIAL score 0-1 -> proceed directly; HARD score 2+ -> Plan mode).
+model: opus
+tools: Read, Grep, Glob
 readonly: true
 ---
+<!-- managed-by: my-cursor-rules -->
 
 # Complexity Triage SubAgent
 

@@ -7,7 +7,7 @@
 <!-- Add discovered general architecture patterns here -->
 
 **Note**: This section is for general architecture patterns only.
-For project-specific FrameSync/Provider issues, see `../project-specific/framesync-provider.md`.
+For project-specific issues, see `../project-specific/*.md` (if present).
 
 ---
 

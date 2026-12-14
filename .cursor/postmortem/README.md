@@ -1,6 +1,6 @@
 # 📚 Postmortem 知識庫
 
-> DHF2_Unity 專案的 Bug 模式知識庫，用於減少 AI 輔助編碼（Vibe Coding）的迴歸問題。
+> 專案的 Bug 模式知識庫，用於減少 AI 輔助編碼（Vibe Coding）的迴歸問題。
 
 ## 🎯 目標
 
@@ -25,7 +25,7 @@
     │   ├── memory-management.md   # 記憶體管理問題
     │   └── architecture.md        # 架構設計問題
     └── project-specific/          # 專案專有模式 (不同步至 GitHub)
-        └── framesync-provider.md  # FrameSync DLL Provider 問題
+        └── *.md                   # 專案專有檔案（若存在）
 ```
 
 ## 🔄 工作流程
@@ -73,7 +73,5 @@ Diff:（如有）
 | 日期 | 動作 | 說明 |
 |------|------|------|
 | 2026-01-13 | 建立 | 初始化知識庫結構 |
-| 2026-02-10 | 新增分類 | framesync-provider.md - 專案專有的 FrameSync DLL Provider 問題 |
-| 2026-02-10 | 新增 P001 | [HIGH] Reentrant access to DLL Provider during FrameUpdate (framesync-provider.md) |
-| 2026-02-23 | 搬移 | framesync-provider.md 從 categories/ 搬移至 project-specific/ (不同步 GitHub) |
+| 2026-02-23 | 搬移 | 專案專有檔案從 categories/ 搬移至 project-specific/ (不同步 GitHub) |
 

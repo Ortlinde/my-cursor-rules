@@ -1,12 +1,11 @@
 ---
 description: AI Self-Review Protocol - Mandatory code review trigger
-globs: .cs
 alwaysApply: true
 ---
 
 # AI Self-Review Protocol (MANDATORY)
 
-> Trigger file only. Full review logic lives in `.cursor/agents/code-reviewer.md`.
+> Trigger file only. Full review logic lives in `~/.claude/agents/code-reviewer.md` (source: `global/agents/code-reviewer.md`).
 
 ## Trigger Conditions
 
@@ -21,8 +20,8 @@ alwaysApply: true
 ## Execution
 
 - [ ] **MUST**: When ANY trigger condition is met
-  - Step 1: Launch `code-reviewer` subagent (Task tool, subagent_type="code-reviewer")
-  - Step 2: Include the subagent's Self-Review Report in response to Admin
+  - Step 1: Delegate to the `code-reviewer` subagent
+  - Step 2: Include the subagent's Self-Analysis Report in response to Admin
   - Step 3: Follow the subagent's decision (Proceed / Warning / STOP)
   - DO NOT: Skip review even if changes seem safe
 

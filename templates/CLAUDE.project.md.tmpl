@@ -1,0 +1,25 @@
+# Project Rules: <Project_Name>
+
+> Global rules apply first. This file adds project-specific overrides and context.
+> Global rules: `~/.claude/CLAUDE.md` (imports `global/claude-global.md` from the my-cursor-rules repo)
+
+---
+
+## Project Context
+
+- Unity project, Windows, C#
+
+---
+
+## Project Postmortem DB
+
+General bug patterns: `.cursor/postmortem/categories/`
+- `unity-lifecycle.md` -- Awake/Start/OnEnable/OnDestroy issues
+- `unity-editor.md` -- EditorWindow, CustomEditor issues
+- `async-patterns.md` -- Coroutine, async/await issues
+- `memory-management.md` -- Event subscriptions, memory leaks
+- `architecture.md` -- Circular deps, design patterns
+
+Project-specific postmortem: `.cursor/postmortem/project-specific/*.md` (if present)
+
+Postmortem policy: write an entry ONLY for a major safety risk, without asking. Never for bug fixes, Admin corrections, style issues, or lessons learned.
