@@ -36,7 +36,7 @@ claude plugin install crlf-tab-formatter@ortlinde-tools
 
 `/init-machine` 會：定位本 repo（找不到時詢問路徑，並建議 git clone 指令）；寫入 `~/.claude/CLAUDE.md` stub（`@<clone>/global/claude-global.md`，有差異時先停下回報，並留 `.bak`）；安裝 `~/.claude/rules` 與 `~/.claude/agents`；設定 `RULES_SYNC_DIR`。Cursor 會直接匯入 plugin 的 skills（不再鏡像到 `~/.agents/skills`；Codex 不支援這些 skills）。4 個入口 skill（`/init-machine` 等）只能在 Claude Code 執行。升級時 `/init-machine` 會把先前鏡像到 `~/.agents/skills` 的副本移到 `~/.claude/.legacy-backup`。
 
-驗證：`/plugin list`、`/memory`、`/agents`。
+驗證：`/plugin list`、`/memory`；檢查 `~\.claude\agents\` 內有 coder.md、code-reviewer.md、complexity-triage.md，並在新 session 請 Claude 列出可用的 subagents（三個都應出現）。
 
 從 unity-dev-rules 1.x 升級：執行一次 `/init-machine`，舊的 `~/.claude/skills` 與 `~/.claude/commands` 副本會被移到備份資料夾。
 

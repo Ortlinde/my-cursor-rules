@@ -6,7 +6,7 @@ skills:
   - unity-dev-rules:coding-standards
 ---
 <!-- managed-by: my-cursor-rules -->
-<!-- NOTE: the skills entry above is a namespaced plugin skill; verify it resolves via /agents after install. -->
+<!-- NOTE: the skills entry above is a namespaced plugin skill; verify it resolves by asking Claude in a new session to list the available subagents after install. -->
 
 # Coder Agent
 
