@@ -28,7 +28,7 @@ globs: "**/*.cs, **/*.shader, **/*.hlsl, **/*.cginc, **/*.compute, **/*.json, **
   - ❌ Violation: If pattern detected, flag in review report
 
 - [ ] **MUST**: Search postmortem database when modifying specific areas
-  - 🔍 Action: Use `grep` or `codebase_search` to query `.cursor/postmortem/`
+  - 🔍 Action: Search the codebase (grep or equivalent) to query `.cursor/postmortem/`
   - 📏 Timing: When touching Unity lifecycle, async, memory, or architecture code
   - ✅ Example: Modifying `Awake()` → Search "Awake" in `.cursor/postmortem/categories/unity-lifecycle.md`
   - ✅ Example: Adding coroutine → Search "coroutine" in `.cursor/postmortem/categories/`
@@ -47,7 +47,7 @@ globs: "**/*.cs, **/*.shader, **/*.hlsl, **/*.cginc, **/*.compute, **/*.json, **
 
 AI MUST check the following common pitfalls when generating code:
 
-> Scope: safety risks only (patterns that cause bugs). Style, design, convention and performance guidance (naming, magic numbers, comments, class responsibility, caching, boxing, member ordering) is not checked here; see the `design-lessons` skill and the project's `<project>-conventions` skill. Member ordering is enforced by `my-base-rules.mdc`.
+> Scope: safety risks only (patterns that cause bugs). Style, design, convention and performance guidance (naming, magic numbers, comments, class responsibility, caching, boxing, member ordering) is not checked here; see the `design-lessons` skill and the project's `<project>-conventions` skill. Member ordering is enforced by `my-csharp-rules.mdc`.
 
 ### Unity-Specific Risks
 
@@ -57,7 +57,7 @@ AI MUST check the following common pitfalls when generating code:
   - ✅ Good: `var rb = GetComponent<Rigidbody>(); if (rb != null) rb.velocity = ...`
 
 - [ ] **Lifecycle Order Issues**
-  - ✅ Check: Awake/Start/OnEnable execution order respected
+  - ✅ Check: Awake -> OnEnable -> Start execution order respected
   - ❌ Bad: Accessing other component's data in Awake before it's initialized
   - ✅ Good: Initialize self in Awake, reference others in Start
 
@@ -67,9 +67,9 @@ AI MUST check the following common pitfalls when generating code:
   - ✅ Good: Store coroutine reference and stop in OnDisable/OnDestroy
 
 - [ ] **Event Subscription Leaks**
-  - ✅ Check: Every += has corresponding -= in OnDestroy
+  - ✅ Check: Every += has a corresponding -= in the matching OnDisable (if subscribed in OnEnable) or OnDestroy (if subscribed in Awake/Start)
   - ❌ Bad: `eventSystem.OnAction += Handler;` without unsubscribe
-  - ✅ Good: Unsubscribe in OnDestroy or OnDisable
+  - ✅ Good: Unsubscribe in the matching OnDisable (if subscribed in OnEnable) or OnDestroy (if subscribed in Awake/Start)
 
 - [ ] **Initialization/Disposal Order**
   - ✅ Check: Disposal order is REVERSE of initialization order
@@ -120,9 +120,9 @@ AI MUST check the following common pitfalls when generating code:
 ### File Encoding Risks
 
 - [ ] **CRLF/BOM on Created or Rewritten Files**
-  - Check: Byte-verify CRLF/BOM on newly created or wholly rewritten files (the formatter hook does not cover them)
+  - Check: Byte-verify CRLF and no BOM on newly created or wholly rewritten files (the formatter hook does not cover them)
   - Bad: Declaring done after Write/rewrite without checking line endings
-  - Good: Confirm bare-LF count == 0 and BOM preserved; prefer in-place Edit
+  - Good: Confirm bare-LF count == 0 and no BOM (remove an existing BOM); prefer in-place Edit
 
 ---
 
@@ -154,7 +154,7 @@ When specific bugs are discovered and fixed, add them to the matching `categorie
 
 | Code Area | Search Location | Keywords |
 |-----------|----------------|----------|
-| Unity lifecycle (`Awake`, `Start`, `OnEnable`, `OnDestroy`) | `categories/unity-lifecycle.md` | Method names, "lifecycle", "order", "singleton", "one-shot broadcast" |
+| Unity lifecycle (`Awake`, `OnEnable`, `Start`, `OnDestroy`) | `categories/unity-lifecycle.md` | Method names, "lifecycle", "order", "singleton", "one-shot broadcast" |
 | Unity Editor (`EditorWindow`, `CustomEditor`, Editor scripts, IMGUI, asmdef) | `categories/unity-editor.md` | "EditorWindow", "scene loading", "SetDirty", "asmdef", "hotControl" |
 | Coroutines, async, schedulers, polling (`StartCoroutine`, `StopCoroutine`) | `categories/async-patterns.md` | "coroutine", "async", "yield", "scheduler", "poll" |
 | Event subscriptions (`+=`, `-=`) | `categories/memory-management.md` | "event", "subscribe", "leak" |
@@ -165,7 +165,7 @@ When specific bugs are discovered and fixed, add them to the matching `categorie
 | ScriptableObject modifications, importing namespaces that clash with `UnityEngine` | `categories/architecture.md` | "ScriptableObject", "shared state", "type-name collision" |
 | Project-specific areas (listed in the project's CLAUDE.md) | `project-specific/*.md` (if present) | keywords from the project's CLAUDE.md |
 | Writing/rewriting/creating files (JSON, .cs, .asmdef) | `categories/file-encoding.md` | "CRLF", "BOM", "line ending", "rewrite" |
-| **Any class file modification** | `my-base-rules.mdc` | "Member Ordering", "#region" |
+| **Any class file modification** | `my-csharp-rules.mdc` | "Member Ordering", "#region" |
 
 - [ ] **MUST**: Search postmortem database using `grep` or `rg` before completing code changes
   - Search the specific category file listed in the table above

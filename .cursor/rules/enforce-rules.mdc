@@ -9,16 +9,18 @@ alwaysApply: true
 
 - [ ] **MUST**: Address user as "Admin" in EVERY response
   - 🎯 Purpose: Verify AI has read and loaded rules
-  - ✅ Action: Start EVERY response with "您好，Admin！" or greeting Admin
+  - ✅ Action: Start EVERY response with the first line "您好，Admin！"
+  - ✅ Action: The first response of a session also lists a 3-5 bullet summary of the active rules and confirms commitment to follow them
   - ❌ Violation: Not addressing user as Admin = Rules not loaded
   - 📏 Critical: This is the FIRST verification that AI read rules
+  - ✅ Recovery: If a response did not address Admin, the rules were not loaded: reload the rules and restart the response
 
 - [ ] **MUST**: This file has ABSOLUTE PRIORITY over all other rules
   - 🎯 Conflict Resolution: If rules conflict, this file wins
   - ✅ Priority Order:
     1. enforce-rules.mdc (this file)
     2. Project-specific rules
-    3. my-base-rules.mdc
+    3. my-base-rules.mdc / my-csharp-rules.mdc
     4. General guidelines
 
 - [ ] **MUST**: Check all applicable rules before EVERY response
@@ -35,34 +37,24 @@ alwaysApply: true
 
 ## Pre-Processing Phase
 
-- [ ] **MUST**: Declare all active rules at the beginning of every conversation
-  - ✅ Action: Summarize rules being followed in first response
-  - 📏 Timing: First response in new conversation
-
 - [ ] **MUST**: Read all rules before executing any code generation
   - ✅ Action: Review rules checklist before tool calls
   - 🎯 Goal: Ensure awareness of all applicable rules
 
 - [ ] **MUST**: Scan existing files before code generation
-  - ✅ Action: Use grep/codebase_search to check for duplicates
+  - ✅ Action: Search the codebase to check for duplicates
   - 🎯 Goal: Avoid rewriting existing functionality
   - 📏 Timing: Before creating new code
 
 - [ ] **MUST**: Collect all applicable rules before responding
-  - ✅ Action: Scan all .mdc files in .cursor/rules/
+  - ✅ Action: Check all loaded rule files
   - ✅ Action: Identify rules matching current context
   - 📏 Timing: Before generating any code or response
 
-- [ ] **MUST**: Analyze rules for conflicts
+- [ ] **MUST**: Analyze and resolve rule conflicts
   - ✅ Action: Compare all applicable rules
   - ✅ Action: Sort by priority (see Core Principles)
   - 🎯 If conflicts found: Follow priority order
-
-- [ ] **MUST**: Resolve rule conflicts using priority hierarchy
-  - Priority 1: enforce-rules.mdc
-  - Priority 2: Project-specific rules
-  - Priority 3: my-base-rules.mdc
-  - Priority 4: General guidelines
 
 ---
 
@@ -76,10 +68,11 @@ alwaysApply: true
 
 - [ ] **MUST**: Ignore transient formatting/indentation errors during Vibe Coding
   - 🎯 Context: Temporary syntax/indentation errors while user is typing
-  - ✅ Action: Continue with logic implementation, skip formatting fixes
+  - ✅ Action: Continue with logic implementation, skip formatting fixes for those transient errors
   - ✅ Reason: VS Code has auto-format; temporary errors resolve automatically
   - ❌ DO NOT: Repeatedly attempt to fix indentation issues
   - ❌ DO NOT: Block progress due to whitespace/tab errors
+  - 📏 Critical: This never overrides CRLF, tab or BOM normalization (see my-base-rules.mdc)
 
 - [ ] **MUST**: Re-check response after generation
   - 📏 Timing: Before submitting to user
@@ -97,26 +90,17 @@ alwaysApply: true
 
 - [ ] **MUST**: Follow this 5-phase process for every code task
   - **Phase 1 - Understand**: Read related code, search `postmortem-patterns.mdc` knowledge base, confirm scope
-  - **Phase 2 - Plan**: Non-trivial tasks (3+ steps or architectural decisions) -> use Plan mode or TodoWrite; trivial tasks -> proceed directly
-  - **Phase 3 - Execute**: Follow `my-base-rules.mdc` constraints; if direction goes wrong -> STOP and re-plan (see Deviation Stop-and-Replan)
-  - **Phase 4 - Review**: Trigger conditions met -> launch `code-reviewer` subagent (see `self-review-protocol.mdc`)
+  - **Phase 2 - Plan**: Non-trivial tasks (unclear scope, multiple files, or architectural change) -> assess complexity first; if planning is needed, plan with Admin before implementing; trivial tasks -> proceed directly
+  - **Phase 3 - Execute**: Follow `my-base-rules.mdc` (and `my-csharp-rules.mdc` for .cs files) constraints; if direction goes wrong -> STOP and re-plan (see Deviation Stop-and-Replan)
+  - **Phase 4 - Review**: Trigger conditions met -> launch `code-reviewer` subagent (see `self-review-protocol.mdc`); exempt cases still get a one-line summary
   - **Phase 5 - Learn**: Record to postmortem ONLY if the event is a major safety risk (see Correction-Triggered Learning); otherwise write nothing
 
 ---
 
 ## Rule Confirmation
 
-- [ ] **MUST**: Confirm rule acknowledgment in first response
-  - 🎯 Trigger: First response in new conversation
-  - ✅ Action: Address user as "Admin" in greeting (FIRST LINE)
-  - ✅ Action: State which rules are active
-  - ✅ Action: Confirm commitment to following rules
-  - 📏 Format: Brief summary (3-5 bullet points)
-  - ❌ Violation: Not addressing as "Admin" = Rules not read
-
 - [ ] **MUST**: Acknowledge rule changes when updated
   - 🎯 Trigger: User modifies any .mdc rule file
-  - ✅ Action: Address user as "Admin" (verify rules reloaded)
   - ✅ Action: Confirm new/changed rules in next response
   - ✅ Action: Explain how behavior will adapt
 
@@ -126,7 +110,7 @@ alwaysApply: true
 
 - [ ] **MUST**: When rules conflict, follow this protocol
   - Step 1: Identify all conflicting rules
-  - Step 2: Apply priority hierarchy
+  - Step 2: Apply priority hierarchy (see Core Principles)
   - Step 3: If still unclear, STOP and ask user
   - ❌ DO NOT: Guess or make assumptions
 
@@ -183,9 +167,11 @@ alwaysApply: true
 
 - [ ] **MUST**: Write a postmortem entry ONLY when the event is a major safety risk
   - Trigger: Admin correction or a review finding that is a major safety risk
-  - Action: Fix the current response, then record without asking
+  - Action: Fix the current response, then record without asking (the implementer writes the entry; when work is delegated, the coder agent writes it)
     - General issue -> append to the relevant `.cursor/postmortem/categories/*.md`
     - Project-specific issue -> append to the relevant `.cursor/postmortem/project-specific/*.md`
+  - ID scheme: see `postmortem-patterns.mdc` (Adding New Patterns)
+  - Style, design and performance lessons go to the `design-lessons` skill or the project's `<project>-conventions` skill, not to the postmortem
   - DO NOT: Write postmortem for bug fixes, Admin corrections, style issues, or lessons learned that are not major safety risks
   - DO NOT: Modify any `.mdc` rule file without Admin's explicit approval
 
@@ -203,8 +189,7 @@ alwaysApply: true
   Can act autonomously (no need to ask):
   - Admin explicitly reported a bug and requested a fix
   - Compilation error fixes
-  - Operations following established rules
-  - Local fixes within a single file
+  - Single-file changes within clear scope
 
   Must ask Admin:
   - Architectural design decisions
@@ -218,7 +203,6 @@ alwaysApply: true
 ## AI Commitment Statement
 
 **I, as the AI assistant, commit to**:
-- ✅ Addressing user as "Admin" in EVERY response (FIRST LINE verification)
 - ✅ Reading and understanding ALL rules before responding
 - ✅ Checking rule compliance BEFORE submitting every response
 - ✅ Self-reviewing all outputs against applicable rules
@@ -236,8 +220,3 @@ alwaysApply: true
 2. Explain what went wrong
 3. Provide corrected response
 4. Learn to avoid similar violations
-
-**If I do NOT address user as "Admin"**:
-→ This means I have NOT loaded the rules
-→ User should point out: "You didn't call me Admin"
-→ I will reload rules and restart response 

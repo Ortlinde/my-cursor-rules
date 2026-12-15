@@ -1,0 +1,124 @@
+---
+description: "C#/Unity coding rules - one public class per file, member ordering, #region, naming. Applies to .cs files."
+alwaysApply: false
+globs: "**/*.cs"
+---
+
+# C# Coding Rules (ENFORCED)
+
+> General rules and the Size Limits table live in `my-base-rules.mdc`.
+
+## MUST Requirements (Violations = Blocking)
+
+### File Structure
+
+- [ ] **MUST**: One public class per file
+  - ❌ Violation: Multiple public classes in `Example.cs`
+  - ✅ Pass: Single public class per `.cs` file
+
+### Naming
+
+- [ ] **MUST**: Private fields use `_camelCase`; public fields use `PascalCase`
+  - ❌ Violation: `private int privateField;`, `public int publicField;`
+  - ✅ Pass: `private int _privateField;`, `public int PublicField;`
+
+### Member Ordering
+
+- [ ] **MUST**: Follow standardized member ordering within classes
+  - 📋 **Block Order** (top to bottom):
+    1. Inner Classes
+    2. Delegates (includes delegate definitions and event members)
+    3. Fields
+    4. Properties
+    5. Constructors
+    6. Public Functions
+    7. Unity Lifecycle Functions
+    8. Private Functions
+
+  - 🔒 **Access Modifier Order** (within each block):
+    1. [SerializeField] annotated members
+    2. (blank line)
+    3. const members
+    4. readonly members
+    5. (blank line)
+    6. public
+    7. protected
+    8. private
+
+  - 📞 **Method Order** (within same access level):
+    - Methods ordered by call sequence (caller before callee)
+    - Helper methods placed after methods that call them
+
+  - 🎯 **Unity Lifecycle Order** (within Unity Lifecycle Functions block):
+    - Follow official Unity execution order: https://docs.unity3d.com/6000.3/Documentation/Manual/execution-order.html
+    - Initialization: Awake -> OnEnable -> Start
+    - Physics: FixedUpdate -> Physics callbacks
+    - Game Logic: Update -> LateUpdate
+    - Rendering: OnPreCull -> OnPreRender -> OnPostRender -> OnRenderImage
+    - Deinitialization: OnDisable -> OnDestroy
+
+  - 📦 **Region Wrapping**:
+    - ✅ Each major block MUST be wrapped with #region
+    - Example: `#region Fields`, `#region Unity Lifecycle`, `#region Private Functions`, etc.
+
+  - ❌ **Violations**:
+    - Public field placed before [SerializeField]
+    - Constructor placed after normal functions
+    - OnDestroy placed before Awake
+    - Missing #region for major blocks
+
+  - ✅ **Correct Example**:
+```csharp
+public class Example : MonoBehaviour
+{
+    #region Inner Classes
+    private class HelperClass { }
+    #endregion
+
+    #region Delegates
+    public delegate void OnValueChanged(int newValue);
+    public event System.Action OnStateChanged;
+    #endregion
+
+    #region Fields
+
+    [SerializeField] private int _serializedValue;
+
+    private const int MAX_COUNT = 100;
+    private readonly int _readonlyValue;
+
+    public int PublicField;
+    protected int protectedField;
+    private int _privateField;
+
+    #endregion
+
+    #region Properties
+    public int PublicProperty { get; set; }
+    private int PrivateProperty { get; set; }
+    #endregion
+
+    #region Constructors
+    public Example() { }
+    #endregion
+
+    #region Public Functions
+    public void Initialize() { }
+    #endregion
+
+    #region Unity Lifecycle
+    private void Awake() { }
+    private void OnEnable() { }
+    private void Start() { }
+    private void FixedUpdate() { }
+    private void Update() { }
+    private void LateUpdate() { }
+    private void OnDisable() { }
+    private void OnDestroy() { }
+    #endregion
+
+    #region Private Functions
+    private void InitializeInternal() { }
+    #endregion
+}
+```

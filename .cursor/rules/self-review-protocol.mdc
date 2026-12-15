@@ -1,9 +1,9 @@
 ---
-description: AI Self-Review Protocol - Mandatory code review trigger
+description: AI Self-Review Protocol - Code review trigger conditions
 alwaysApply: true
 ---
 
-# AI Self-Review Protocol (MANDATORY)
+# AI Self-Review Protocol (MANDATORY when triggered)
 
 > Trigger file only. Full review logic lives in `~/.claude/agents/code-reviewer.md` (source: `global/agents/code-reviewer.md`).
 
@@ -21,21 +21,21 @@ alwaysApply: true
 
 - [ ] **MUST**: When ANY trigger condition is met
   - Step 1: Delegate to the `code-reviewer` subagent
-  - Step 2: Include the subagent's Self-Analysis Report in response to Admin
+  - Step 2: Report the subagent's decision (Proceed / Warning / STOP) and a summary of every finding to Admin; the full Self-Analysis Report on request
   - Step 3: Follow the subagent's decision (Proceed / Warning / STOP)
   - DO NOT: Skip review even if changes seem safe
 
 ## Fallback (If Subagent Unavailable)
 
 - [ ] **MUST**: If subagent cannot be launched, perform inline abbreviated check
-  - Check against `my-base-rules.mdc` (file length, params, SOLID, DRY, scope)
+  - Check against `my-base-rules.mdc` and `my-csharp-rules.mdc` (size limits, SOLID, DRY, scope, member ordering)
   - Check against `postmortem-patterns.mdc` (known bug patterns)
   - Produce abbreviated report: Summary + Failed Checks only
   - If failures >= 3: STOP and propose 3 solution options to Admin
 
 ## Exemptions
 
-- [ ] **MAY**: Skip detailed review (but still provide brief summary) when:
+- [ ] **MAY**: Skip detailed review (but still provide a one-line summary) when:
   - Modified <10 lines AND only comments/formatting
   - Deleted unused code only
   - Pure data class (POCO/DTO) with no logic

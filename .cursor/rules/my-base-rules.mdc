@@ -5,16 +5,19 @@ alwaysApply: true
 
 # Base Coding Rules (ENFORCED)
 
+> C#/Unity-specific rules (one public class per file, member ordering, #region, naming) live in `my-csharp-rules.mdc`.
+
 ## Environment Requirements
 
-- [ ] **MUST**: Use CRLF line endings for all files
+- [ ] **MUST**: Use CRLF line endings and no BOM for all files
   - 🎯 Context: Windows environment requirement
   - ✅ Action: Ensure all files end with CRLF (\r\n)
   - ❌ Violation: Files with LF (\n) only
   - ✅ Pass: Files with CRLF line endings
   - ✅ Action: Normalizing any file you touch to CRLF (and tab indentation) is always in scope, even if the file was LF before -- it is not an out-of-scope change.
+  - ✅ Action: Files are always saved without a BOM. New files: no BOM. Removing an existing BOM from a file you touch is always in scope, like CRLF normalization.
   - 📏 Critical: MUST NOT convert CRLF to LF, and reviewers MUST NOT revert a CRLF normalization.
-  - Checked, not fixed, by the `crlf-tab-formatter` hook for .cs/.shader/.hlsl/.cginc/.compute after Write/Edit: when it reports violations, convert the whole file (e.g. `unix2dos`; tabs for indentation). Other file types are not checked -- byte-check newly created or wholly rewritten files yourself (bare-LF count == 0, BOM preserved).
+  - Checked, not fixed, by the `crlf-tab-formatter` hook for .cs/.shader/.hlsl/.cginc/.compute after Write/Edit: when it reports violations, convert the whole file (e.g. `unix2dos`; tabs for indentation). Other file types are not checked -- byte-check newly created or wholly rewritten files yourself (bare-LF count == 0, no BOM).
 
 - [ ] **MUST NOT**: Use graphical characters in executable code
   - 🎯 Context: Unity cannot display non-ASCII characters properly
@@ -26,11 +29,7 @@ alwaysApply: true
 
 ## MUST Requirements (Violations = Blocking)
 
-### File & Class Structure
-
-- [ ] **MUST**: One public class per file
-  - ❌ Violation: Multiple public classes in `Example.cs`
-  - ✅ Pass: Single public class per `.cs` file
+### Class & Method Structure
 
 - [ ] **MUST**: One concept per class
   - ❌ Violation: `UserManagerValidator` (混合管理與驗證)
@@ -40,118 +39,12 @@ alwaysApply: true
   - ❌ Violation: `ProcessAndSaveData()` (多個動作)
   - ✅ Pass: `ProcessData()` + `SaveData()` (分離職責)
 
-### Member Ordering
-
-- [ ] **MUST**: Follow standardized member ordering within classes
-  - 📋 **Block Order** (top to bottom):
-    1. Inner Classes
-    2. Delegates (includes delegate definitions and event members)
-    3. Fields
-    4. Properties
-    5. Constructors
-    6. Public Functions
-    7. Unity Lifecycle Functions
-    8. Private Functions
-  
-  - 🔒 **Access Modifier Order** (within each block):
-    1. [SerializeField] annotated members
-    2. (blank line)
-    3. const members
-    4. readonly members
-    5. (blank line)
-    6. public
-    7. protected
-    8. private
-  
-  - 📞 **Method Order** (within same access level):
-    - Methods ordered by call sequence (caller before callee)
-    - Helper methods placed after methods that call them
-  
-  - 🎯 **Unity Lifecycle Order** (within Unity Lifecycle Functions block):
-    - Follow official Unity execution order: https://docs.unity3d.com/6000.3/Documentation/Manual/execution-order.html
-    - Initialization: Awake -> OnEnable -> Start
-    - Physics: FixedUpdate -> Physics callbacks
-    - Game Logic: Update -> LateUpdate
-    - Rendering: OnPreCull -> OnPreRender -> OnPostRender -> OnRenderImage
-    - Deinitialization: OnDisable -> OnDestroy
-  
-  - 📦 **Region Wrapping**:
-    - ✅ Each major block MUST be wrapped with #region
-    - Example: `#region Fields`, `#region Unity Lifecycle`, etc.
-  
-  - ❌ **Violations**:
-    - Public field placed before [SerializeField]
-    - Constructor placed after normal functions
-    - OnDestroy placed before Awake
-    - Missing #region for major blocks
-  
-  - ✅ **Correct Example**:
-```csharp
-public class Example : MonoBehaviour
-{
-    #region Inner Classes
-    private class HelperClass { }
-    #endregion
-
-    #region Delegates
-    public delegate void OnValueChanged(int newValue);
-    public event System.Action OnStateChanged;
-    #endregion
-
-    #region Fields
-
-    [SerializeField] private int serializedValue;
-
-    private const int MAX_COUNT = 100;
-    private readonly int _readonlyValue;
-
-    public int publicField;
-    protected int protectedField;
-    private int privateField;
-
-    #endregion
-
-    #region Properties
-    public int PublicProperty { get; set; }
-    private int PrivateProperty { get; set; }
-    #endregion
-
-    #region Constructors
-    public Example() { }
-    #endregion
-
-    #region Public Functions
-    public void Initialize() { }
-    #endregion
-
-    #region Unity Lifecycle
-    private void Awake() { }
-    private void OnEnable() { }
-    private void Start() { }
-    private void FixedUpdate() { }
-    private void Update() { }
-    private void LateUpdate() { }
-    private void OnDisable() { }
-    private void OnDestroy() { }
-    #endregion
-
-    #region Private Functions
-    private void InitializeInternal() { }
-    #endregion
-}
-```
-
 ### Code Quality Standards
 
-- [ ] **MUST**: File length ≤ 200 lines
-  - 📏 Count: Exclude blank lines and comments
-  - ❌ Violation: File with 201+ lines
-  - ✅ Pass: File with ≤ 200 lines
-
-- [ ] **MUST**: Method parameters ≤ 3
-  - 📏 Count: Constructor and method parameters
-  - ❌ Violation: `Initialize(a, b, c, d)` (4 parameters)
-  - ✅ Pass: `Initialize(config)` (1 parameter object)
+- [ ] **MUST**: Stay within the size limits in the Size Limits table (Blocking column = must fix)
+  - 📏 File length counts lines excluding blank lines and comments
+  - 📏 Parameter count includes constructor and method parameters
+  - ✅ Pass: `Initialize(config)` (1 parameter object) instead of `Initialize(a, b, c, d)`
 
 - [ ] **MUST**: Follow SOLID principles
   - **S**ingle Responsibility: One reason to change
@@ -161,9 +54,8 @@ public class Example : MonoBehaviour
   - **D**ependency Inversion: Depend on abstractions
 
 - [ ] **MUST**: Follow DRY (Don't Repeat Yourself)
-  - ❌ Violation: Identical logic copied across 3+ locations
+  - ❌ Violation: Same logic duplicated beyond the Size Limits table
   - ✅ Pass: Shared logic extracted to reusable method
-  - 💡 Tolerance: <3 lines duplicated <3 times (acceptable)
 
 ### Scope Control
 
@@ -189,24 +81,19 @@ public class Example : MonoBehaviour
   - ✅ Better: Strategy Pattern, Factory Pattern, Polymorphism
   - 💡 **Acceptable if/else usage**:
     - Simple boolean conditions (`if (isEnabled)`)
-    - 2-3 branches with trivial logic (<5 lines per branch)
+    - A few branches with trivial logic
     - One-time validation checks
     - Early returns for guard clauses
   - 🎯 **Consider refactoring when**:
-    - 4+ branches in if/else chain
-    - Each branch >10 lines
+    - The branch count reaches the Warning tier of the Size Limits table
+    - Branches contain long blocks of logic
     - Same pattern repeated across multiple methods
     - Type checking (instanceof, typeof comparisons)
 
 ### Code Organization
 
-- [ ] **SHOULD**: Extract methods when logic exceeds 20 lines
-  - 💡 Guideline: Aim for methods ≤ 15 lines
-  - 💡 Acceptable: Up to 25 lines if highly cohesive
-
-- [ ] **SHOULD**: Split large classes into smaller components
-  - 💡 Guideline: Aim for ≤ 150 lines per class
-  - 💡 Trigger: When class has 5+ unrelated methods
+- [ ] **SHOULD**: Extract methods when a method reaches the Warning tier of the Size Limits table
+  - 💡 Acceptable: A longer method if highly cohesive
 
 ---
 
@@ -216,7 +103,7 @@ public class Example : MonoBehaviour
   - ❌ Prohibited: "I also added X for convenience"
   - ✅ Allowed: "Should I also add X?"
 
-- [ ] **MUST NOT**: Introduce >3 new concepts per iteration (unless explicitly instructed)
+- [ ] **MUST NOT**: Introduce more unrequested new concepts per iteration than the Size Limits table allows (unless explicitly instructed)
   - 📏 Count: New classes, interfaces, patterns combined
   - ❌ Violation: Adding 5 new classes **without user requesting it**
   - ✅ Pass: Adding 2 new classes, then confirming before more
@@ -238,34 +125,32 @@ public class Example : MonoBehaviour
 
 ---
 
-## Quantified Standards Summary
+## Size Limits (single source of truth)
 
-| Metric | Limit | Tolerance | Blocking |
-|--------|-------|-----------|----------|
-| File length | ≤ 200 lines | 210 lines | 250+ lines |
-| Method params | ≤ 3 | 4 (if justified) | 5+ params |
-| Method length | ≤ 20 lines | 25 lines | 40+ lines |
-| New concepts | ≤ 3 per turn* | 4 (if related) | 5+ unprompted |
-| Code duplication | <3 occurrences | 3 occurrences | 4+ occurrences |
-| if/else branches | ≤ 3 branches | 3-4 branches | 5+ branches |
+| Metric | OK | Warning | Blocking |
+|--------|----|---------|----------|
+| File lines (excl. blank/comment) | <=200 | 201-250 | >250 |
+| Method lines | <=20 | 21-40 | >40 |
+| Parameters | <=3 | 4 | >=5 |
+| Same logic duplicated | <=2 occurrences | 3 | >=4 |
+| if/else branches (simple guards excluded) | <=3 | 4 | >=5 |
+| Unrequested new concepts per turn* | <=3 | 4 (related) | >=5 |
 
 *Exception: When user explicitly requests specific number (e.g., "split into 5 classes")
+
+Tiny duplication (<3 lines repeated <3 times) is acceptable and is not counted in the duplication row.
 
 ---
 
 ## Enforcement Priority
 
-1. **🔴 Blocking Issues** (MUST fix before proceeding)
-   - Modified code outside user-specified scope
-   - File >250 lines
-   - Method >5 parameters
-   - Violated SOLID principles
+- 🔴 **Blocking** (MUST fix before proceeding)
+  - Any Blocking-column value in the Size Limits table
+  - Modified code outside user-specified scope
+  - Violated SOLID principles
 
-2. **🟡 Warning Issues** (SHOULD address)
-   - File 200-250 lines
-   - Method 4 parameters
-   - Method >25 lines
+- 🟡 **Warning** (SHOULD address)
+  - Any Warning-column value in the Size Limits table
 
-3. **🟢 Advisory Issues** (Consider improving)
-   - File 150-200 lines
-   - Opportunities for design patterns
+- 🟢 **Advisory** (Consider improving)
+  - Opportunities for design patterns

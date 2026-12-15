@@ -8,7 +8,7 @@
 global/claude-global.md        全域指示正本（~/.claude/CLAUDE.md stub 會 @import 這份）
 global/agents/*.md             子代理：code-reviewer、complexity-triage、coder
 templates/CLAUDE.project.md.tmpl   專案 CLAUDE.md 模板
-.cursor/rules/*.mdc            規則正本（/init-machine 會轉成 ~/.claude/rules）
+.cursor/rules/*.mdc            規則正本（/init-machine 會轉成 ~/.claude/rules）；my-base-rules（通用）、my-csharp-rules（C#/Unity，僅 .cs）
 .cursor/postmortem/            postmortem（categories 3-way 同步；README、changelists 只補缺少的檔案）
 ```
 

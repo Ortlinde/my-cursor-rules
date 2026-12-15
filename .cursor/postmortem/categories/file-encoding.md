@@ -9,12 +9,12 @@
 - **Symptom**: A data file (e.g. a JSON copy) rewritten with LF-only line endings while
   every sibling file in the folder is CRLF and the repo mandates CRLF.
 - **Root Cause**: rewriting a file from parsed/reconstructed content (instead of in-place
-  Edit) drops the original line-ending and BOM properties. The `crlf-tab-formatter` hook
+  Edit) drops the original line endings and can add or keep a BOM. The `crlf-tab-formatter` hook
   only checks Unity source types (.cs/.shader/.hlsl/.cginc/.compute) after Write/Edit and
   never fixes anything, so a data file or a rewrite via Bash/PowerShell/scripts is not checked.
-- **Fix Strategy**: when a task requires rewriting a data file wholesale, capture the
-  original encoding first (BOM: first 3 bytes EF BB BF; line endings: CR count vs LF
-  count), reapply after the rewrite, and verify byte-level before declaring done. Prefer
+- **Fix Strategy**: when a task requires rewriting a data file wholesale, write CRLF
+  line endings and no BOM (remove an existing BOM: first 3 bytes EF BB BF; line endings: CR
+  count vs LF count), and verify byte-level before declaring done. Prefer
   in-place Edit for keyed deletions in JSON.
 - **Date**: 2026-12-14
 - **Prevention**: byte-verify after any rewrite (set `$p` to the file path first):
@@ -23,7 +23,7 @@
   $b=[IO.File]::ReadAllBytes((Resolve-Path $p)); $lf=0; $bare=0
   for($i=0;$i -lt $b.Length;$i++){ if($b[$i] -eq 10){$lf++; if($i -eq 0 -or $b[$i-1] -ne 13){$bare++}} }
   $bom = $b.Length -ge 3 -and $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF
-  "LF=$lf bareLF=$bare BOM=$bom"
+  "LF=$lf bareLF=$bare BOM=$bom"   # expected: bareLF=0 BOM=False
   ```
 
 ### [P002] Files created outside Write/Edit or of non-Unity-source types are not checked by the CRLF hook
@@ -37,7 +37,7 @@
   .asmdef, .asmref, .mdc, .meta, .asset, .prefab, .unity, .mat, .uxml, .uss, .csproj, .sln,
   .json, .md.
 - **Fix Strategy**: byte-verify line endings (bare-LF count == 0, CRLF count == total LF
-  count) with the snippet in P001, and convert the whole file if needed. When the hook
+  count) and no BOM with the snippet in P001, and convert the whole file if needed. When the hook
   reports violations, convert the whole file too (e.g. `unix2dos`; tabs for indentation).
 - **Date**: 2026-12-14
 - **Prevention**: never assume a newly-created file already has CRLF because "the hook

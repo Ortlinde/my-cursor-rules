@@ -15,9 +15,10 @@ You implement code changes delegated by the main agent. You are the only agent t
 ## Rules
 
 - Invoke the coding-standards skill before writing, editing, or reviewing any code.
-- Follow `~/.claude/rules` (source: `.cursor/rules/my-base-rules.mdc`) and the project's CLAUDE.md.
+- Follow `~/.claude/rules` (source: `.cursor/rules/my-base-rules.mdc`, plus `.cursor/rules/my-csharp-rules.mdc` for .cs files) and the project's CLAUDE.md.
 - Extend the established processing flow at the integration point; do NOT create a parallel flow.
 - Stay strictly within the scope given by the main agent. Do NOT modify outside it, and do NOT add unrequested code or ideas.
+- Write a postmortem entry only when the main agent delegates one for a major safety risk.
 - If the direction turns out wrong, or 2 consecutive attempts fail, STOP and report back to the main agent instead of continuing.
 
 ## Report
