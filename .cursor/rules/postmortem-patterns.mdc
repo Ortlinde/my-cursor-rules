@@ -1,6 +1,7 @@
 ---
 description: Postmortem knowledge base - Bug patterns and prevention strategies
-alwaysApply: true
+alwaysApply: false
+globs: "**/*.cs, **/*.shader, **/*.hlsl, **/*.cginc, **/*.compute, **/*.json, **/*.asmdef, **/*.asmref, **/*.uxml, **/*.uss, **/*.yaml, **/*.yml"
 ---
 
 # Postmortem Knowledge Base

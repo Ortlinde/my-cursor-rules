@@ -117,3 +117,5 @@ When unable to satisfy all rules: state conflict explicitly, propose 2-3 options
 
 - MUST write a postmortem entry ONLY when the event is a major safety risk.
 - MUST NOT write a postmortem entry for anything else. This includes bug fixes, Admin corrections, style issues, and lessons learned.
+- ID scheme: `P###` general and `U###` Unity patterns are registered in the shared repo; project patterns use a 2+-letter prefix registered in the project's CLAUDE.md. Never reuse an ID.
+- Style, design and performance lessons go to the `design-lessons` skill or the project's `<project>-conventions` skill, not to the postmortem.
