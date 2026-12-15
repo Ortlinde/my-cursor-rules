@@ -200,7 +200,7 @@ Shared IDs (`P###` general, `U###` Unity-specific) are registered here; project-
 | ID | Title | File |
 |----|-------|------|
 | P001 | Whole-file rewrite silently converts CRLF to LF | categories/file-encoding.md |
-| P002 | Files created outside Write/Edit or with non-allowlisted extensions bypass the CRLF hook | categories/file-encoding.md |
+| P002 | Files created outside Write/Edit or of non-Unity-source types are not checked by the CRLF hook | categories/file-encoding.md |
 | P003 | Legacy non-UTF-8 source file corrupted by UTF-8-assuming editing tools | categories/file-encoding.md |
 | P004 | Multicast Event Subscription Order Is an Implicit API Contract | categories/architecture.md |
 | P005 | Partial Validation Trusting the Emitter (Source Generator NRE) | categories/architecture.md |

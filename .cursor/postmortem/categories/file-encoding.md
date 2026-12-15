@@ -9,9 +9,9 @@
 - **Symptom**: A data file (e.g. a JSON copy) rewritten with LF-only line endings while
   every sibling file in the folder is CRLF and the repo mandates CRLF.
 - **Root Cause**: rewriting a file from parsed/reconstructed content (instead of in-place
-  Edit) drops the original line-ending and BOM properties. When the rewrite goes through
-  Bash/PowerShell/scripts (not Write/Edit/MultiEdit), or the extension is outside the
-  `crlf-tab-formatter` allowlist, the hook never runs.
+  Edit) drops the original line-ending and BOM properties. The `crlf-tab-formatter` hook
+  only checks Unity source types (.cs/.shader/.hlsl/.cginc/.compute) after Write/Edit and
+  never fixes anything, so a data file or a rewrite via Bash/PowerShell/scripts is not checked.
 - **Fix Strategy**: when a task requires rewriting a data file wholesale, capture the
   original encoding first (BOM: first 3 bytes EF BB BF; line endings: CR count vs LF
   count), reapply after the rewrite, and verify byte-level before declaring done. Prefer
@@ -26,22 +26,23 @@
   "LF=$lf bareLF=$bare BOM=$bom"
   ```
 
-### [P002] Files created outside Write/Edit or with non-allowlisted extensions bypass the CRLF hook
+### [P002] Files created outside Write/Edit or of non-Unity-source types are not checked by the CRLF hook
 
 - **Symptom**: Newly-created files (.cs scripts, .asmdef, test files) were bare-LF end to
   end, while every sibling file in the same folders was CRLF.
-- **Root Cause**: the `crlf-tab-formatter` hook is PostToolUse on Write|Edit|MultiEdit and
-  processes any file_path with an allowlisted extension (including new files, whole-file
-  rewrites and files outside the working tree). Real gaps: (a) files written via
-  Bash/PowerShell/scripts or other agents' tools; (b) extensions not in the allowlist, e.g.
-  .asmdef, .asmref, .mdc, .meta, .asset, .prefab, .unity, .mat, .shader, .hlsl, .cginc,
-  .compute, .uxml, .uss, .csproj, .sln; (c) if `jq` is missing the hook silently exits 0.
+- **Root Cause**: the `crlf-tab-formatter` hook is verify-only: after Write|Edit|MultiEdit
+  on .cs/.shader/.hlsl/.cginc/.compute it reads the whole file and blocks with a message on
+  bare-LF lines or leading runs of 4+ spaces; it never modifies files. Not checked: (a) files
+  written via Bash/PowerShell/scripts or other agents' tools; (b) every other file type, e.g.
+  .asmdef, .asmref, .mdc, .meta, .asset, .prefab, .unity, .mat, .uxml, .uss, .csproj, .sln,
+  .json, .md.
 - **Fix Strategy**: byte-verify line endings (bare-LF count == 0, CRLF count == total LF
-  count) with the snippet in P001, and convert if needed.
+  count) with the snippet in P001, and convert the whole file if needed. When the hook
+  reports violations, convert the whole file too (e.g. `unix2dos`; tabs for indentation).
 - **Date**: 2026-12-14
 - **Prevention**: never assume a newly-created file already has CRLF because "the hook
   handles it." Before declaring review/done, byte-verify any file written outside
-  Write/Edit or with a non-allowlisted extension.
+  Write/Edit or of a type the hook does not check.
 
 ### [P003] Legacy non-UTF-8 source file corrupted by UTF-8-assuming editing tools
 
@@ -56,8 +57,8 @@
 ## Search Keywords
 
 When creating or rewriting files, search this file for:
-- Concepts: `CRLF`, `LF`, `BOM`, `line ending`, `hook`, `allowlist`
-- Cases: `whole-file rewrite`, `new file`, `.asmdef`, `.meta`, `jq`
+- Concepts: `CRLF`, `LF`, `BOM`, `line ending`, `hook`, `verify-only`
+- Cases: `whole-file rewrite`, `new file`, `.asmdef`, `.meta`
 - Encoding: `non-UTF8`, `ANSI`, `Big5`, `mojibake`, `legacy file`
 
 **Note**: This section is for general encoding patterns only.
