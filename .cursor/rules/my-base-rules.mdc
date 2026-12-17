@@ -14,8 +14,9 @@ alwaysApply: true
   - ✅ Action: Ensure all files end with CRLF (\r\n)
   - ❌ Violation: Files with LF (\n) only
   - ✅ Pass: Files with CRLF line endings
-  - ✅ Action: Normalizing any file you touch to CRLF (and tab indentation) is always in scope, even if the file was LF before -- it is not an out-of-scope change.
+  - ✅ Action: Normalizing any file you touch to CRLF (and tab indentation, for Unity source files) is always in scope, even if the file was LF before -- it is not an out-of-scope change.
   - ✅ Action: Files are always saved without a BOM. New files: no BOM. Removing an existing BOM from a file you touch is always in scope, like CRLF normalization.
+  - ✅ Scope: tab indentation (no spaces standing in for tabs) applies to Unity source files (.cs, .shader, .hlsl, .cginc, .compute). Scripts and other languages (.ps1, .sh, .py, json, yaml, markdown) follow their own conventions. CRLF and no-BOM still apply to all files.
   - 📏 Critical: MUST NOT convert CRLF to LF, and reviewers MUST NOT revert a CRLF normalization.
   - Checked, not fixed, by the `crlf-tab-formatter` hook for .cs/.shader/.hlsl/.cginc/.compute after Write/Edit: when it reports violations, convert the whole file (e.g. `unix2dos`; tabs for indentation). Other file types are not checked -- byte-check newly created or wholly rewritten files yourself (bare-LF count == 0, no BOM).
 
@@ -51,7 +52,7 @@ alwaysApply: true
   - **O**pen/Closed: Extend without modifying
   - **L**iskov Substitution: Subtypes replaceable
   - **I**nterface Segregation: Minimal interfaces
-  - **D**ependency Inversion: Depend on abstractions
+  - **D**ependency Inversion: Depend on abstractions (C# singleton policy by project ownership: see my-csharp-rules)
 
 - [ ] **MUST**: Follow DRY (Don't Repeat Yourself)
   - ❌ Violation: Same logic duplicated beyond the Size Limits table
@@ -78,14 +79,15 @@ alwaysApply: true
 
 - [ ] **SHOULD NOT**: Use if/else or switch for type comparison when logic is complex
   - ❌ Poor Design: `if (type == "A") ... else if (type == "B") ... else if (type == "C")`
-  - ✅ Better: Strategy Pattern, Factory Pattern, Polymorphism
+  - ✅ Better (see the if/else note under the Size Limits table): Strategy Pattern, Factory Pattern, Polymorphism
   - 💡 **Acceptable if/else usage**:
     - Simple boolean conditions (`if (isEnabled)`)
     - A few branches with trivial logic
     - One-time validation checks
     - Early returns for guard clauses
+    - Dispatch exempted by the if/else note under the Size Limits table
   - 🎯 **Consider refactoring when**:
-    - The branch count reaches the Warning tier of the Size Limits table
+    - The branch count reaches the Warning tier of the Size Limits table (exemptions: see the if/else note under the Size Limits table)
     - Branches contain long blocks of logic
     - Same pattern repeated across multiple methods
     - Type checking (instanceof, typeof comparisons)
@@ -139,6 +141,8 @@ alwaysApply: true
 *Exception: When user explicitly requests specific number (e.g., "split into 5 classes")
 
 Tiny duplication (<3 lines repeated <3 times) is acceptable and is not counted in the duplication row.
+
+if/else branches: dispatch with no expected extension (end of a call chain, or a factory itself) is not counted. Replace a conditional with polymorphism only when new variants are expected or the same branching repeats in several places.
 
 ---
 

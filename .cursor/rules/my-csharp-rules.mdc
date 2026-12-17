@@ -18,9 +18,16 @@ globs: "**/*.cs"
 
 ### Naming
 
-- [ ] **MUST**: Private fields use `_camelCase`; public fields use `PascalCase`
-  - ❌ Violation: `private int privateField;`, `public int publicField;`
-  - ✅ Pass: `private int _privateField;`, `public int PublicField;`
+- [ ] **MUST**: Private and protected fields use `_camelCase`; public fields use `PascalCase`; constants (`const`) and `static readonly` use `PascalCase`
+  - ❌ Violation: `private int privateField;`, `public int publicField;`, `protected int protectedField;`, `private const int MAX_COUNT = 100;`
+  - ✅ Pass: `private int _privateField;`, `public int PublicField;`, `protected int _protectedField;`, `private const int MaxCount = 100;`
+
+### Singletons and dependencies
+
+- [ ] **MUST**: Follow the project's `Ownership` setting
+  - Read `Ownership` in the project's CLAUDE.md "Project Settings". If it is missing, treat it as team.
+  - Team: cross-block access through existing manager/system singletons (`.Instance`) is accepted and is not a violation. Do not refactor areas owned by others or by the architect. Do not introduce DI frameworks or a service locator unless asked. Before adding new global state, check whether an existing manager should own it.
+  - Personal: follow dependency inversion. Inject dependencies through Init() or constructor parameters, and avoid adding new singletons.
 
 ### Member Ordering
 
@@ -71,54 +78,55 @@ globs: "**/*.cs"
 ```csharp
 public class Example : MonoBehaviour
 {
-    #region Inner Classes
-    private class HelperClass { }
-    #endregion
+	#region Inner Classes
+	private class HelperClass { }
+	#endregion
 
-    #region Delegates
-    public delegate void OnValueChanged(int newValue);
-    public event System.Action OnStateChanged;
-    #endregion
+	#region Delegates
+	public delegate void OnValueChanged(int newValue);
+	public event System.Action OnStateChanged;
+	#endregion
 
-    #region Fields
+	#region Fields
 
-    [SerializeField] private int _serializedValue;
+	[SerializeField]
+	private int _serializedValue;
 
-    private const int MAX_COUNT = 100;
-    private readonly int _readonlyValue;
+	private const int MaxCount = 100;
+	private readonly int _readonlyValue;
 
-    public int PublicField;
-    protected int protectedField;
-    private int _privateField;
+	public int PublicField;
+	protected int _protectedField;
+	private int _privateField;
 
-    #endregion
+	#endregion
 
-    #region Properties
-    public int PublicProperty { get; set; }
-    private int PrivateProperty { get; set; }
-    #endregion
+	#region Properties
+	public int PublicProperty { get; set; }
+	private int PrivateProperty { get; set; }
+	#endregion
 
-    #region Constructors
-    public Example() { }
-    #endregion
+	#region Constructors
+	public Example() { }
+	#endregion
 
-    #region Public Functions
-    public void Initialize() { }
-    #endregion
+	#region Public Functions
+	public void Initialize() { }
+	#endregion
 
-    #region Unity Lifecycle
-    private void Awake() { }
-    private void OnEnable() { }
-    private void Start() { }
-    private void FixedUpdate() { }
-    private void Update() { }
-    private void LateUpdate() { }
-    private void OnDisable() { }
-    private void OnDestroy() { }
-    #endregion
+	#region Unity Lifecycle
+	private void Awake() { }
+	private void OnEnable() { }
+	private void Start() { }
+	private void FixedUpdate() { }
+	private void Update() { }
+	private void LateUpdate() { }
+	private void OnDisable() { }
+	private void OnDestroy() { }
+	#endregion
 
-    #region Private Functions
-    private void InitializeInternal() { }
-    #endregion
+	#region Private Functions
+	private void InitializeInternal() { }
+	#endregion
 }
 ```

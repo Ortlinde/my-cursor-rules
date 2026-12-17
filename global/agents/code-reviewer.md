@@ -64,6 +64,8 @@ git diff HEAD
 
 **Principles**
 - [ ] **SOLID**: 遵守所有 5 個原則
+- [ ] **Singleton / DIP by Ownership**: read `Ownership` in the project's CLAUDE.md "Project Settings". Team-owned (`Ownership: team` or missing): do NOT flag `.Instance` singleton use as a SOLID/DIP violation. Personal (`Ownership: personal`): flag only newly added singletons, or new `.Instance` dependencies where injection via Init/ctor is feasible; do not flag existing `.Instance` uses.
+- [ ] **Branch dispatch**: do NOT flag if/switch dispatch at the end of a call chain or inside a factory.
 - [ ] **DRY**: 重複邏輯未超過 Size Limits 表的上限
 - [ ] **Scope**: 修改嚴格限制在授權範圍內
 - [ ] **Personal-reference check (semantic, not pattern-based)**: read every added or changed comment, string literal with prose, and commit message in the diff. Flag anything that depends on Admin's personal rule system or would confuse a teammate who does not have it, in any phrasing, including IDs, rule/skill/agent names, references to postmortem notes, and personal paths. Any hit is a blocking finding; quote it and suggest a standalone rewrite.
